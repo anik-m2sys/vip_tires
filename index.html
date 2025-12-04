@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VIP Auto 12-Week History</title>
+    <style>
+        :root {
+            --vip-red: #da291c;
+            --vip-black: #111111;
+            --vip-yellow: #ffc72c;
+            
+            --bg-color: #f4f4f4;
+            --card-bg: #ffffff;
+            --text-main: #111111;
+            --text-sub: #555555;
+            
+            --tier-green: #008744;  
+            --tier-orange: #f59e0b; 
+            --tier-yellow: #d32f2f;
+            
+            --tier-green-bg: #e6ffed;
+            --tier-orange-bg: #fff8e1;
+            --tier-yellow-bg: #fdeaea;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .widget-card {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 320px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            border-top: 4px solid var(--vip-red);
+        }
+
+        /* Header - Compacted */
+        .header {
+            padding: 8px 12px;
+            border-bottom: 2px solid var(--vip-yellow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand {
+            font-weight: 900;
+            font-size: 14px;
+            color: var(--vip-black);
+            font-style: italic;
+            letter-spacing: -0.5px;
+            white-space: nowrap;
+        }
+        .brand span { color: var(--vip-red); margin-right: 1px; }
+
+        /* Date Selector - Compacted */
+        .week-select-container {
+            position: relative;
+            flex-shrink: 1;
+            min-width: 0;
+        }
+        
+        .week-selector {
+            appearance: none;
+            background: #eee;
+            border: none;
+            padding: 3px 18px 3px 8px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--text-main);
+            text-transform: uppercase;
+            cursor: pointer;
+            outline: none;
+            width: 100%;
+            max-width: 130px;
+            text-overflow: ellipsis;
+        }
+
+        .selector-arrow {
+            position: absolute;
+            right: 6px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 8px;
+            pointer-events: none;
+            color: #555;
+        }
+
+        /* Hero Section - Compacted */
+        .hero-section {
+            padding: 10px 12px;
+            text-align: center;
+        }
+
+        .prod-label {
+            font-size: 10px;
+            color: var(--text-sub);
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .prod-value {
+            font-size: 32px;
+            font-weight: 900;
+            color: var(--vip-black);
+            margin: 0;
+            letter-spacing: -1px;
+            line-height: 1.1;
+        }
+
+        .prod-status {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .status-orange { background: var(--tier-orange-bg); color: var(--tier-orange); border: 1px solid var(--tier-orange); }
+        .status-green { background: var(--tier-green-bg); color: var(--tier-green); border: 1px solid var(--tier-green); }
+        .status-yellow { background: var(--tier-yellow-bg); color: var(--tier-yellow); border: 1px solid var(--tier-yellow); }
+
+        /* Progress Bar */
+        .goal-container {
+            background: #f9f9f9;
+            border-radius: 6px;
+            padding: 8px;
+            margin-top: 5px;
+            text-align: left;
+            border: 1px solid #eee;
+        }
+
+        .progress-bar-bg {
+            height: 5px;
+            background: #e0e0e0;
+            border-radius: 3px;
+            margin: 5px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--vip-red);
+            border-radius: 3px;
+            transition: width 0.5s ease-out;
+        }
+
+        .goal-text { font-size: 10px; color: var(--text-main); font-weight: 700; }
+        .goal-subtext { font-size: 9px; color: var(--text-sub); }
+
+        /* Metrics Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            padding: 0 12px 10px 12px;
+        }
+
+        .metric-box {
+            background: #fff;
+            border: 1px solid #eee;
+            border-radius: 6px;
+            padding: 6px;
+            text-align: center;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .metric-num { font-size: 14px; font-weight: 800; color: var(--vip-black); }
+        .metric-lbl { font-size: 9px; color: var(--text-sub); text-transform: uppercase; }
+
+        /* Daily List */
+        .daily-list-header {
+            background: var(--vip-black);
+            color: #fff;
+            padding: 5px 12px;
+            font-size: 9px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .day-list {
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .day-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            border-bottom: 1px solid #f0f0f0;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .day-row:last-child { border-bottom: none; }
+        .day-info { display: flex; flex-direction: column; }
+        .day-name { font-size: 12px; font-weight: 700; color: var(--vip-black); }
+        .day-hours { font-size: 9px; color: var(--text-sub); margin-top: 1px; white-space: nowrap; }
+        .day-stat { text-align: right; }
+        .day-pct { font-size: 12px; font-weight: 800; }
+        
+        .color-green { color: var(--tier-green); }
+        .color-orange { color: var(--tier-orange); }
+        .color-yellow { color: var(--tier-yellow); }
+
+    </style>
+</head>
+<body>
+
+    <div class="widget-card">
+        <div class="header">
+            <div class="brand"><span>VIP</span> TIRES & SERVICE</div>
+            <div class="week-select-container">
+                <select id="weekSelector" class="week-selector" onchange="updateDashboard(this.value)">
+                    <option value="2025-12-01" selected>Mon, Dec 01 (Current)</option>
+                    <option value="2025-11-24">Mon, Nov 24</option>
+                    <option value="2025-11-17">Mon, Nov 17</option>
+                    <option value="2025-11-10">Mon, Nov 10</option>
+                    <option value="2025-11-03">Mon, Nov 03</option>
+                    <option value="2025-10-27">Mon, Oct 27</option>
+                    <option value="2025-10-20">Mon, Oct 20</option>
+                    <option value="2025-10-13">Mon, Oct 13</option>
+                    <option value="2025-10-06">Mon, Oct 06</option>
+                    <option value="2025-09-29">Mon, Sep 29</option>
+                    <option value="2025-09-22">Mon, Sep 22</option>
+                    <option value="2025-09-15">Mon, Sep 15</option>
+                </select>
+                <div class="selector-arrow">▼</div>
+            </div>
+        </div>
+
+        <div class="hero-section">
+            <div class="prod-label">Weekly Productivity</div>
+            <div id="heroValue" class="prod-value">67.5%</div>
+            <div id="heroStatus" class="prod-status status-orange">Tier 2 Bonus ($2.00/hr)</div>
+
+            <div class="goal-container">
+                <div id="goalText" class="goal-text">
+                    <span style="color:var(--tier-orange)">1.0 Hrs</span> to Tier 3
+                </div>
+                <div class="progress-bar-bg">
+                    <div id="progressBar" class="progress-fill" style="width: 95%;"></div>
+                </div>
+                <div id="goalSubtext" class="goal-subtext">Need 28.0 Billed Hrs total</div>
+            </div>
+        </div>
+
+        <div class="metrics-grid">
+            <div class="metric-box">
+                <div id="metricClocked" class="metric-num">40.0</div>
+                <div class="metric-lbl">Clocked Hrs</div>
+            </div>
+            <div class="metric-box">
+                <div id="metricBilled" class="metric-num">27.0</div>
+                <div class="metric-lbl">Billed Hrs</div>
+            </div>
+        </div>
+
+        <div class="daily-list-header">Daily Performance</div>
+        
+        <div id="dayListContainer" class="day-list">
+            </div>
+    </div>
+
+    <script>
+        // Sample Data for the last 12 weeks
+        // Tiers: Yellow (<0.6), Orange (0.6-0.7), Green (>=0.7)
+        const historicalData = {
+            "2025-12-01": {
+                prod: "67.5%",
+                statusLabel: "Tier 2 Bonus ($2.00/hr)",
+                statusClass: "status-orange",
+                goalText: "<span style='color:var(--tier-orange)'>1.0 Hrs</span> to Tier 3 (Max)",
+                goalSub: "Need 28.0 Billed Hrs total",
+                progressWidth: "95%",
+                clocked: "40.0",
+                billed: "27.0",
+                days: [
+                    { name: "Mon, Dec 1", clock: "8.0 | Bill: 4.0", pct: "50.0%", color: "color-yellow" },
+                    { name: "Tue, Dec 2", clock: "8.0 | Bill: 4.8", pct: "60.0%", color: "color-orange" },
+                    { name: "Wed, Dec 3", clock: "8.0 | Bill: 6.0", pct: "75.0%", color: "color-green" },
+                    { name: "Thu, Dec 4", clock: "8.0 | Bill: 6.0", pct: "75.0%", color: "color-green" },
+                    { name: "Fri, Dec 5", clock: "8.0 | Bill: 6.2", pct: "77.5%", color: "color-green" }
+                ]
+            },
+            "2025-11-24": {
+                prod: "72.5%",
+                statusLabel: "Tier 3 Bonus ($3.00/hr)",
+                statusClass: "status-green",
+                goalText: "Max Bonus Achieved! 🟢",
+                goalSub: "Great job! Maintain pace.",
+                progressWidth: "100%",
+                clocked: "40.0",
+                billed: "29.0",
+                days: [
+                    { name: "Mon, Nov 24", clock: "8.0 | Bill: 5.5", pct: "68.7%", color: "color-orange" },
+                    { name: "Tue, Nov 25", clock: "8.0 | Bill: 6.0", pct: "75.0%", color: "color-green" },
+                    { name: "Wed, Nov 26", clock: "8.0 | Bill: 6.5", pct: "81.2%", color: "color-green" },
+                    { name: "Thu, Nov 27", clock: "8.0 | Bill: 5.0", pct: "62.5%", color: "color-orange" },
+                    { name: "Fri, Nov 28", clock: "8.0 | Bill: 6.0", pct: "75.0%", color: "color-green" }
+                ]
+            },
+            "2025-11-17": {
+                prod: "55.0%",
+                statusLabel: "Tier 1 Bonus ($1.00/hr)",
+                statusClass: "status-yellow",
+                goalText: "<span style='color:var(--tier-orange)'>2.0 Hrs</span> to Tier 2",
+                goalSub: "Focus on billing efficiency.",
+                progressWidth: "50%",
+                clocked: "40.0",
+                billed: "22.0",
+                days: [
+                    { name: "Mon, Nov 17", clock: "8.0 | Bill: 3.5", pct: "43.7%", color: "color-yellow" },
+                    { name: "Tue, Nov 18", clock: "8.0 | Bill: 4.0", pct: "50.0%", color: "color-yellow" },
+                    { name: "Wed, Nov 19", clock: "8.0 | Bill: 5.0", pct: "62.5%", color: "color-orange" },
+                    { name: "Thu, Nov 20", clock: "8.0 | Bill: 4.5", pct: "56.2%", color: "color-yellow" },
+                    { name: "Fri, Nov 21", clock: "8.0 | Bill: 5.0", pct: "62.5%", color: "color-orange" }
+                ]
+            },
+            "2025-11-10": {
+                prod: "75.0%",
+                statusLabel: "Tier 3 Bonus ($3.00/hr)",
+                statusClass: "status-green",
+                goalText: "Max Bonus Achieved! 🟢",
+                goalSub: "Excellent performance.",
+                progressWidth: "100%",
+                clocked: "40.0",
+                billed: "30.0",
+                days: [
+                    { name: "Mon, Nov 10", clock: "8.0 | Bill: 6.0", pct: "75.0%", color: "color-green" },
+                    { name: "Tue, Nov 11", clock: "8.0 | Bill: 6.0", pct: "75.0%", color: "color-green" },
+                    { name: "Wed, Nov 12", clock: "8.0 | Bill: 6.0", pct: "75.0%", color: "color-green" },
+                    { name: "Thu, Nov 13", clock: "8.0 | Bill: 6.0", pct: "75.0%", color: "color-green" },
+                    { name: "Fri, Nov 14", clock: "8.0 | Bill: 6.0", pct: "75.0%", color: "color-green" }
+                ]
+            },
+            "2025-11-03": {
+                prod: "68.0%",
+                statusLabel: "Tier 2 Bonus ($2.00/hr)",
+                statusClass: "status-orange",
+                goalText: "<span style='color:var(--tier-orange)'>0.8 Hrs</span> to Tier 3",
+                goalSub: "Very close to max bonus!",
+                progressWidth: "96%",
+                clocked: "40.0",
+                billed: "27.2",
+                days: [
+                    { name: "Mon, Nov 3", clock: "8.0 | Bill: 5.0", pct: "62.5%", color: "color-orange" },
+                    { name: "Tue, Nov 4", clock: "8.0 | Bill: 5.2", pct: "65.0%", color: "color-orange" },
+                    { name: "Wed, Nov 5", clock: "8.0 | Bill: 5.5", pct: "68.7%", color: "color-orange" },
+                    { name: "Thu, Nov 6", clock: "8.0 | Bill: 5.5", pct: "68.7%", color: "color-orange" },
+                    { name: "Fri, Nov 7", clock: "8.0 | Bill: 6.0", pct: "75.0%", color: "color-green" }
+                ]
+            },
+            "2025-10-27": {
+                prod: "80.0%",
+                statusLabel: "Tier 3 Bonus ($3.00/hr)",
+                statusClass: "status-green",
+                goalText: "Max Bonus Achieved! 🟢",
+                goalSub: "Outstanding week!",
+                progressWidth: "100%",
+                clocked: "40.0",
+                billed: "32.0",
+                days: [
+                    { name: "Mon, Oct 27", clock: "8.0 | Bill: 6.5", pct: "81.2%", color: "color-green" },
+                    { name: "Tue, Oct 28", clock: "8.0 | Bill: 6.5", pct: "81.2%", color: "color-green" },
+                    { name: "Wed, Oct 29", clock: "8.0 | Bill: 6.0", pct: "75.0%", color: "color-green" },
+                    { name: "Thu, Oct 30", clock: "8.0 | Bill: 7.0", pct: "87.5%", color: "color-green" },
+                    { name: "Fri, Oct 31", clock: "8.0 | Bill: 6.0", pct: "75.0%", color: "color-green" }
+                ]
+            },
+            "2025-10-20": {
+                prod: "58.0%",
+                statusLabel: "Tier 1 Bonus ($1.00/hr)",
+                statusClass: "status-yellow",
+                goalText: "<span style='color:var(--tier-orange)'>0.8 Hrs</span> to Tier 2",
+                goalSub: "Missed middle bonus narrowly.",
+                progressWidth: "85%",
+                clocked: "40.0",
+                billed: "23.2",
+                days: [
+                    { name: "Mon, Oct 20", clock: "8.0 | Bill: 4.0", pct: "50.0%", color: "color-yellow" },
+                    { name: "Tue, Oct 21", clock: "8.0 | Bill: 4.2", pct: "52.5%", color: "color-yellow" },
+                    { name: "Wed, Oct 22", clock: "8.0 | Bill: 5.0", pct: "62.5%", color: "color-orange" },
+                    { name: "Thu, Oct 23", clock: "8.0 | Bill: 5.0", pct: "62.5%", color: "color-orange" },
+                    { name: "Fri, Oct 24", clock: "8.0 | Bill: 5.0", pct: "62.5%", color: "color-orange" }
+                ]
+            },
+            "2025-10-13": {
+                prod: "62.5%",
+                statusLabel: "Tier 2 Bonus ($2.00/hr)",
+                statusClass: "status-orange",
+                goalText: "<span style='color:var(--tier-orange)'>3.0 Hrs</span> to Tier 3",
+                goalSub: "Solid middle tier.",
+                progressWidth: "89%",
+                clocked: "40.0",
+                billed: "25.0",
+                days: [
+                    { name: "Mon, Oct 13", clock: "8.0 | Bill: 5.0", pct: "62.5%", color: "color-orange" },
+                    { name: "Tue, Oct 14", clock: "8.0 | Bill: 5.0", pct: "62.5%", color: "color-orange" },
+                    { name: "Wed, Oct 15", clock: "8.0 | Bill: 5.0", pct: "62.5%", color: "color-orange" },
+                    { name: "Thu, Oct 16", clock: "8.0 | Bill: 5.0", pct: "62.5%", color: "color-orange" },
+                    { name: "Fri, Oct 17", clock: "8.0 | Bill: 5.0", pct: "62.5%", color: "color-orange" }
+                ]
+            },
+            "2025-10-06": {
+                prod: "71.0%",
+                statusLabel: "Tier 3 Bonus ($3.00/hr)",
+                statusClass: "status-green",
+                goalText: "Max Bonus Achieved! 🟢",
+                goalSub: "Just crossed the line!",
+                progressWidth: "100%",
+                clocked: "40.0",
+                billed: "28.4",
+                days: [
+                    { name: "Mon, Oct 6", clock: "8.0 | Bill: 5.5", pct: "68.7%", color: "color-orange" },
+                    { name: "Tue, Oct 7", clock: "8.0 | Bill: 5.5", pct: "68.7%", color: "color-orange" },
+                    { name: "Wed, Oct 8", clock: "8.0 | Bill: 6.0", pct: "75.0%", color: "color-green" },
+                    { name: "Thu, Oct 9", clock: "8.0 | Bill: 5.8", pct: "72.5%", color: "color-green" },
+                    { name: "Fri, Oct 10", clock: "8.0 | Bill: 5.6", pct: "70.0%", color: "color-green" }
+                ]
+            },
+            "2025-09-29": {
+                prod: "77.5%",
+                statusLabel: "Tier 3 Bonus ($3.00/hr)",
+                statusClass: "status-green",
+                goalText: "Max Bonus Achieved! 🟢",
+                goalSub: "Great productivity.",
+                progressWidth: "100%",
+                clocked: "40.0",
+                billed: "31.0",
+                days: [
+                    { name: "Mon, Sep 29", clock: "8.0 | Bill: 6.0", pct: "75.0%", color: "color-green" },
+                    { name: "Tue, Sep 30", clock: "8.0 | Bill: 6.0", pct: "75.0%", color: "color-green" },
+                    { name: "Wed, Oct 1", clock: "8.0 | Bill: 6.5", pct: "81.2%", color: "color-green" },
+                    { name: "Thu, Oct 2", clock: "8.0 | Bill: 6.5", pct: "81.2%", color: "color-green" },
+                    { name: "Fri, Oct 3", clock: "8.0 | Bill: 6.0", pct: "75.0%", color: "color-green" }
+                ]
+            },
+            "2025-09-22": {
+                prod: "65.0%",
+                statusLabel: "Tier 2 Bonus ($2.00/hr)",
+                statusClass: "status-orange",
+                goalText: "<span style='color:var(--tier-orange)'>2.0 Hrs</span> to Tier 3",
+                goalSub: "Consistent orange week.",
+                progressWidth: "92%",
+                clocked: "40.0",
+                billed: "26.0",
+                days: [
+                    { name: "Mon, Sep 22", clock: "8.0 | Bill: 5.2", pct: "65.0%", color: "color-orange" },
+                    { name: "Tue, Sep 23", clock: "8.0 | Bill: 5.2", pct: "65.0%", color: "color-orange" },
+                    { name: "Wed, Sep 24", clock: "8.0 | Bill: 5.2", pct: "65.0%", color: "color-orange" },
+                    { name: "Thu, Sep 25", clock: "8.0 | Bill: 5.2", pct: "65.0%", color: "color-orange" },
+                    { name: "Fri, Sep 26", clock: "8.0 | Bill: 5.2", pct: "65.0%", color: "color-orange" }
+                ]
+            },
+            "2025-09-15": {
+                prod: "52.0%",
+                statusLabel: "Tier 1 Bonus ($1.00/hr)",
+                statusClass: "status-yellow",
+                goalText: "<span style='color:var(--tier-orange)'>3.2 Hrs</span> to Tier 2",
+                goalSub: "Low billing week.",
+                progressWidth: "60%",
+                clocked: "40.0",
+                billed: "20.8",
+                days: [
+                    { name: "Mon, Sep 15", clock: "8.0 | Bill: 3.5", pct: "43.7%", color: "color-yellow" },
+                    { name: "Tue, Sep 16", clock: "8.0 | Bill: 4.0", pct: "50.0%", color: "color-yellow" },
+                    { name: "Wed, Sep 17", clock: "8.0 | Bill: 4.5", pct: "56.2%", color: "color-yellow" },
+                    { name: "Thu, Sep 18", clock: "8.0 | Bill: 4.0", pct: "50.0%", color: "color-yellow" },
+                    { name: "Fri, Sep 19", clock: "8.0 | Bill: 4.8", pct: "60.0%", color: "color-orange" }
+                ]
+            }
+        };
+
+        function updateDashboard(dateKey) {
+            const data = historicalData[dateKey];
+            
+            document.getElementById('heroValue').innerText = data.prod;
+            const statusBadge = document.getElementById('heroStatus');
+            statusBadge.innerText = data.statusLabel;
+            statusBadge.className = `prod-status ${data.statusClass}`;
+            
+            document.getElementById('goalText').innerHTML = data.goalText;
+            document.getElementById('progressBar').style.width = data.progressWidth;
+            document.getElementById('goalSubtext').innerText = data.goalSub;
+
+            document.getElementById('metricClocked').innerText = data.clocked;
+            document.getElementById('metricBilled').innerText = data.billed;
+
+            const listContainer = document.getElementById('dayListContainer');
+            listContainer.innerHTML = ''; 
+
+            data.days.forEach(day => {
+                const rowHtml = `
+                    <div class="day-row">
+                        <div class="day-info">
+                            <span class="day-name">${day.name}</span>
+                            <span class="day-hours">Clock: ${day.clock}</span>
+                        </div>
+                        <div class="day-stat">
+                            <div class="day-pct ${day.color}">${day.pct}</div>
+                        </div>
+                    </div>
+                `;
+                listContainer.insertAdjacentHTML('beforeend', rowHtml);
+            });
+        }
+
+        updateDashboard('2025-12-01');
+    </script>
+
+</body>
+</html>
